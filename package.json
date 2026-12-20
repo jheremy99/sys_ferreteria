@@ -1,0 +1,9 @@
+{
+  "name": "sys-ferreteria",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix react run dev",
+    "build": "npm --prefix react run build",
+    "test": "npm --prefix react test"
+  }
+}

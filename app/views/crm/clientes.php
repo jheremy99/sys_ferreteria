@@ -1,0 +1,20 @@
+<?php $tab = 'clientes'; include __DIR__ . '/_nav.php'; $qs = ['q' => $q, 'ord' => $ord]; ?>
+<div class="page-head"><div><h1>Clientes 360°</h1><p>Segmentación automática según cuánto y qué tan reciente compran</p></div>
+  <div class="d-flex gap-2"><a class="btn btn-soft" href="<?= url('cliente/index') ?>"><i class="bi bi-person-plus me-1"></i> Nuevo cliente</a><a class="btn btn-soft" href="<?= url('crm/clientes', $qs + ['seg' => $s, 'csv' => 1]) ?>"><i class="bi bi-download me-1"></i> Exportar CSV</a></div></div>
+<div class="crm-chips"><a class="crm-chip <?= $s === '' ? 'on' : '' ?>" href="<?= url('crm/clientes', $qs) ?>"><i class="bi bi-people"></i>Todos <b><?= (int)$total ?></b></a>
+<?php foreach (CrmModel::SEG as $k => [$c, $i, $d]): ?><a class="crm-chip <?= $s === $k ? 'on' : '' ?>" style="--c:<?= $c ?>" title="<?= e($d) ?>" href="<?= url('crm/clientes', $qs + ['seg' => $k]) ?>"><i class="bi <?= $i ?>"></i><?= e($k) ?> <b><?= (int)$conteo[$k] ?></b></a><?php endforeach; ?>
+<a class="crm-chip <?= $s === 'deuda' ? 'on' : '' ?>" style="--c:#ef4444" href="<?= url('crm/clientes', $qs + ['seg' => 'deuda']) ?>"><i class="bi bi-cash-coin"></i>Con deuda</a></div>
+<div class="soft-card"><form class="p-3 row g-2 align-items-end" method="get" action="<?= BASE_URL ?>/index.php"><input type="hidden" name="r" value="crm/clientes"><input type="hidden" name="seg" value="<?= e($s) ?>">
+  <div class="col-md-6"><input name="q" value="<?= e($q) ?>" class="form-control" placeholder="Buscar por nombre, documento, teléfono o etiqueta"></div>
+  <div class="col-md-3"><select name="ord" class="form-select" onchange="this.form.submit()"><?php foreach (['total' => 'Mayor monto comprado', 'compras' => 'Más compras', 'ultima' => 'Compra más reciente', 'nombre' => 'Nombre (A-Z)'] as $k => $l): ?><option value="<?= $k ?>" <?= $ord === $k ? 'selected' : '' ?>><?= $l ?></option><?php endforeach; ?></select></div>
+  <div class="col-md-3"><button class="btn btn-soft w-100">Buscar</button></div></form>
+<div class="table-responsive"><table class="table table-clean table-hover align-middle"><thead><tr><th>Cliente</th><th>Segmento</th><th class="text-end">Compras</th><th class="text-end">Total comprado</th><th class="text-end">Ticket prom.</th><th>Última compra</th><th class="text-end">Deuda</th><th></th></tr></thead><tbody>
+<?php foreach ($rows as $c): $wa = CrmModel::wa($c['telefono']); ?>
+<tr><td><div class="d-flex align-items-center gap-2"><div class="crm-av" style="width:36px;height:36px;border-radius:11px;font-size:.9rem"><?= e(mb_strtoupper(mb_substr($c['nombre'], 0, 1))) ?></div>
+  <div><a class="fw-bold text-decoration-none text-reset" href="<?= url('crm/cliente', ['id' => $c['id']]) ?>"><?= e($c['nombre']) ?></a><br><small class="text-muted"><?= e($c['telefono'] ?: 'Sin teléfono') ?><?= $c['etiquetas'] ? ' · ' . e($c['etiquetas']) : '' ?></small></div></div></td>
+  <td><?= CrmModel::seg($c['segmento']) ?></td><td class="text-end"><?= (int)$c['n'] ?></td><td class="text-end fw-bold"><?= money($c['total']) ?></td><td class="text-end"><?= $c['n'] ? money($c['ticket']) : '—' ?></td>
+  <td><?= $c['ultima'] ? fecha($c['ultima']) . ' <small class="text-muted">(' . (int)$c['dias'] . ' d)</small>' : '—' ?></td><td class="text-end <?= $c['deuda'] > 0 ? 'text-danger fw-bold' : '' ?>"><?= $c['deuda'] > 0 ? money($c['deuda']) : '—' ?></td>
+  <td><div class="crm-act justify-content-end"><a href="<?= url('crm/cliente', ['id' => $c['id']]) ?>" title="Ficha 360°"><i class="bi bi-person-lines-fill"></i></a>
+    <?php if ($wa): ?><a class="wa" target="_blank" rel="noopener" href="https://wa.me/<?= $wa ?>" title="WhatsApp"><i class="bi bi-whatsapp"></i></a><?php endif; ?>
+    <?php if ($c['telefono']): ?><a href="tel:<?= e(preg_replace('/[^\d+]/', '', $c['telefono'])) ?>" title="Llamar"><i class="bi bi-telephone"></i></a><?php endif; ?></div></td></tr>
+<?php endforeach; if (!$rows): ?><tr><td colspan="8" class="text-center text-muted py-5">Sin clientes para este filtro</td></tr><?php endif; ?></tbody></table></div></div>

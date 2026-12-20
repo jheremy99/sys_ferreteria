@@ -1,0 +1,12 @@
+<div class="page-head"><div><h1>Compra #<?= $c['id'] ?> <span class="pill <?= $c['estado'] === 'Recibida' ? 'pill-green' : 'pill-red' ?> fs-6"><?= e($c['estado']) ?></span></h1><p><?= fecha($c['fecha'], true) ?> · <?= e($c['razon_social'] ?? 'Sin proveedor') ?><?= $c['ruc'] ? ' · RUC ' . e($c['ruc']) : '' ?></p></div>
+  <a href="<?= url('compra/index') ?>" class="btn btn-soft"><i class="bi bi-arrow-left me-1"></i> Volver</a></div>
+<div class="row g-3"><div class="col-lg-8"><div class="soft-card"><div class="table-responsive"><table class="table table-clean"><thead><tr><th>Producto</th><th class="text-end">Cantidad</th><th class="text-end">Costo</th><th class="text-end">Subtotal</th></tr></thead><tbody>
+<?php foreach ($det as $d): ?><tr><td><b><?= e($d['nombre'] ?? 'Producto') ?></b><br><small class="text-muted"><?= e($d['codigo'] ?? '') ?></small></td><td class="text-end"><?= num($d['cantidad'], 2) ?> <?= e($d['abreviatura'] ?? '') ?></td><td class="text-end"><?= money($d['costo']) ?></td><td class="text-end fw-bold"><?= money($d['subtotal']) ?></td></tr><?php endforeach; ?>
+</tbody></table></div></div></div>
+<div class="col-lg-4"><div class="soft-card p-3"><div class="d-flex justify-content-between"><span class="text-muted">Subtotal</span><b><?= money($c['subtotal']) ?></b></div>
+<div class="d-flex justify-content-between"><span class="text-muted"><?= e(empresa('impuesto_nombre')) ?></span><b><?= money($c['impuesto']) ?></b></div>
+<div class="d-flex justify-content-between fs-5 mt-2"><b>Total</b><b><?= money($c['total']) ?></b></div><hr>
+<div class="d-flex justify-content-between"><span class="text-muted">Pagado</span><b><?= money($c['pagado']) ?></b></div>
+<div class="d-flex justify-content-between"><span class="text-muted">Saldo</span><b class="<?= $c['total'] > $c['pagado'] ? 'text-danger' : '' ?>"><?= money($c['total'] - $c['pagado']) ?></b></div>
+<div class="small text-muted mt-2">Registró: <?= e($c['usuario'] ?? '—') ?> · Comprobante: <?= e($c['comprobante'] ?? '—') ?></div></div>
+<?php if ($pagos): ?><div class="soft-card mt-3"><div class="card-header">Pagos</div><ul class="list-group list-group-flush"><?php foreach ($pagos as $p): ?><li class="list-group-item d-flex justify-content-between"><span><?= fecha($p['fecha'], true) ?> · <?= e($p['metodo']) ?></span><b><?= money($p['monto']) ?></b></li><?php endforeach; ?></ul></div><?php endif; ?></div></div>

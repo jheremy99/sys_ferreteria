@@ -1,0 +1,6 @@
+<div class="page-head"><div><h1>Devoluciones</h1><p>Productos devueltos por clientes, con reintegro de stock y reembolso</p></div>
+  <a href="<?= url('devolucion/nueva') ?>" class="btn btn-brand"><i class="bi bi-arrow-return-left me-1"></i> Nueva devolución</a></div>
+<div class="soft-card"><div class="table-responsive"><table class="table table-clean table-hover"><thead><tr><th>N°</th><th>Venta</th><th>Cliente</th><th>Motivo</th><th>Reembolso</th><th class="text-end">Total</th><th>Stock</th></tr></thead><tbody>
+<?php foreach ($rows as $d): ?><tr><td><b>DV-<?= str_pad((string)$d['id'], 5, '0', STR_PAD_LEFT) ?></b><br><small class="text-muted"><?= fecha($d['fecha'], true) ?></small></td><td><?= e($d['comprobante']) ?></td><td><?= e($d['cliente']) ?></td><td><?= e($d['motivo']) ?></td>
+  <td><span class="pill pill-blue"><?= e($d['reembolso']) ?></span></td><td class="text-end fw-bold text-danger">−<?= money($d['total']) ?></td><td><span class="pill <?= $d['reingreso'] ? 'pill-green' : 'pill-amber' ?>"><?= $d['reingreso'] ? 'Reingresado' : 'No reingresado' ?></span></td></tr>
+<?php endforeach; if (!$rows): ?><tr><td colspan="7" class="text-center text-muted py-5">No hay devoluciones registradas</td></tr><?php endif; ?></tbody></table></div></div>

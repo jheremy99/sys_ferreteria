@@ -1,0 +1,20 @@
+node_modules/
+dist/
+*.log
+# Datos y copias de seguridad: nunca se suben
+backups/
+*.sql.gz
+bk_basededatos.sql
+react/datos/
+uploads/*
+!uploads/.htaccess
+# Claves
+config/secret.key
+.env.local
+*.key
+*.pem
+# Ajustes locales
+.claude/
+.vscode/
+.idea/
+Thumbs.db

@@ -1,0 +1,211 @@
+SET NAMES utf8mb4;
+CREATE TABLE IF NOT EXISTS roles (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(50) NOT NULL UNIQUE,
+  descripcion VARCHAR(150) NULL
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS usuarios (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  rol_id INT NOT NULL,
+  nombres VARCHAR(120) NOT NULL,
+  usuario VARCHAR(50) NOT NULL UNIQUE,
+  email VARCHAR(120) NULL,
+  password VARCHAR(255) NOT NULL,
+  estado TINYINT(1) NOT NULL DEFAULT 1,
+  ultimo_acceso DATETIME NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (rol_id) REFERENCES roles(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS empresa (
+  id INT PRIMARY KEY,
+  ruc VARCHAR(20) NULL,
+  razon_social VARCHAR(150) NULL,
+  nombre_comercial VARCHAR(150) NULL,
+  eslogan VARCHAR(150) NULL,
+  direccion VARCHAR(200) NULL,
+  ciudad VARCHAR(80) NULL,
+  telefono VARCHAR(40) NULL,
+  celular VARCHAR(40) NULL,
+  email VARCHAR(120) NULL,
+  web VARCHAR(120) NULL,
+  logo VARCHAR(120) NULL,
+  moneda_codigo VARCHAR(5) NOT NULL DEFAULT 'PEN',
+  moneda_nombre VARCHAR(40) NOT NULL DEFAULT 'Sol peruano',
+  moneda_simbolo VARCHAR(8) NOT NULL DEFAULT 'S/',
+  simbolo_posicion VARCHAR(10) NOT NULL DEFAULT 'antes',
+  decimales TINYINT NOT NULL DEFAULT 2,
+  sep_decimal VARCHAR(2) NOT NULL DEFAULT '.',
+  sep_miles VARCHAR(2) NOT NULL DEFAULT ',',
+  impuesto_nombre VARCHAR(20) NOT NULL DEFAULT 'IGV',
+  impuesto_porcentaje DECIMAL(5,2) NOT NULL DEFAULT 18.00,
+  precios_incluyen_impuesto TINYINT(1) NOT NULL DEFAULT 1,
+  zona_horaria VARCHAR(60) NOT NULL DEFAULT 'America/Lima',
+  formato_fecha VARCHAR(12) NOT NULL DEFAULT 'd/m/Y',
+  stock_minimo_defecto INT NOT NULL DEFAULT 5,
+  serie_boleta VARCHAR(6) NOT NULL DEFAULT 'B001',
+  serie_factura VARCHAR(6) NOT NULL DEFAULT 'F001',
+  serie_ticket VARCHAR(6) NOT NULL DEFAULT 'T001',
+  mensaje_ticket VARCHAR(250) NULL,
+  color_tema VARCHAR(10) NOT NULL DEFAULT '#f59e0b',
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS categorias (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(80) NOT NULL,
+  descripcion VARCHAR(200) NULL,
+  estado TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS marcas (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(80) NOT NULL,
+  estado TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS unidades (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(50) NOT NULL,
+  abreviatura VARCHAR(10) NOT NULL
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS productos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  codigo VARCHAR(40) NOT NULL UNIQUE,
+  codigo_barras VARCHAR(40) NULL,
+  nombre VARCHAR(160) NOT NULL,
+  descripcion TEXT NULL,
+  categoria_id INT NULL,
+  marca_id INT NULL,
+  unidad_id INT NULL,
+  precio_compra DECIMAL(12,2) NOT NULL DEFAULT 0,
+  precio_venta DECIMAL(12,2) NOT NULL DEFAULT 0,
+  precio_mayor DECIMAL(12,2) NOT NULL DEFAULT 0,
+  stock DECIMAL(12,2) NOT NULL DEFAULT 0,
+  stock_minimo DECIMAL(12,2) NOT NULL DEFAULT 5,
+  ubicacion VARCHAR(60) NULL,
+  imagen VARCHAR(120) NULL,
+  estado TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX (nombre), INDEX (categoria_id),
+  FOREIGN KEY (categoria_id) REFERENCES categorias(id) ON DELETE SET NULL,
+  FOREIGN KEY (marca_id) REFERENCES marcas(id) ON DELETE SET NULL,
+  FOREIGN KEY (unidad_id) REFERENCES unidades(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS clientes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  tipo_doc VARCHAR(10) NOT NULL DEFAULT 'DNI',
+  nro_doc VARCHAR(20) NULL,
+  nombre VARCHAR(150) NOT NULL,
+  telefono VARCHAR(30) NULL,
+  email VARCHAR(120) NULL,
+  direccion VARCHAR(200) NULL,
+  limite_credito DECIMAL(12,2) NOT NULL DEFAULT 0,
+  estado TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS proveedores (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ruc VARCHAR(20) NULL,
+  razon_social VARCHAR(150) NOT NULL,
+  contacto VARCHAR(100) NULL,
+  telefono VARCHAR(30) NULL,
+  email VARCHAR(120) NULL,
+  direccion VARCHAR(200) NULL,
+  estado TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS ventas (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  tipo_comprobante VARCHAR(12) NOT NULL DEFAULT 'Boleta',
+  serie VARCHAR(6) NOT NULL,
+  numero INT NOT NULL,
+  cliente_id INT NULL,
+  usuario_id INT NULL,
+  fecha DATETIME NOT NULL,
+  subtotal DECIMAL(12,2) NOT NULL DEFAULT 0,
+  descuento DECIMAL(12,2) NOT NULL DEFAULT 0,
+  impuesto DECIMAL(12,2) NOT NULL DEFAULT 0,
+  total DECIMAL(12,2) NOT NULL DEFAULT 0,
+  metodo_pago VARCHAR(20) NOT NULL DEFAULT 'Efectivo',
+  condicion VARCHAR(10) NOT NULL DEFAULT 'Contado',
+  pagado DECIMAL(12,2) NOT NULL DEFAULT 0,
+  estado VARCHAR(10) NOT NULL DEFAULT 'Emitida',
+  observacion VARCHAR(250) NULL,
+  INDEX (fecha), INDEX (estado),
+  FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE SET NULL,
+  FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS venta_detalle (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  venta_id INT NOT NULL,
+  producto_id INT NULL,
+  cantidad DECIMAL(12,2) NOT NULL,
+  precio DECIMAL(12,2) NOT NULL,
+  costo DECIMAL(12,2) NOT NULL DEFAULT 0,
+  descuento DECIMAL(12,2) NOT NULL DEFAULT 0,
+  subtotal DECIMAL(12,2) NOT NULL,
+  FOREIGN KEY (venta_id) REFERENCES ventas(id) ON DELETE CASCADE,
+  FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS compras (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  proveedor_id INT NULL,
+  usuario_id INT NULL,
+  comprobante VARCHAR(40) NULL,
+  fecha DATETIME NOT NULL,
+  subtotal DECIMAL(12,2) NOT NULL DEFAULT 0,
+  impuesto DECIMAL(12,2) NOT NULL DEFAULT 0,
+  total DECIMAL(12,2) NOT NULL DEFAULT 0,
+  condicion VARCHAR(10) NOT NULL DEFAULT 'Contado',
+  pagado DECIMAL(12,2) NOT NULL DEFAULT 0,
+  estado VARCHAR(10) NOT NULL DEFAULT 'Recibida',
+  INDEX (fecha),
+  FOREIGN KEY (proveedor_id) REFERENCES proveedores(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS compra_detalle (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  compra_id INT NOT NULL,
+  producto_id INT NULL,
+  cantidad DECIMAL(12,2) NOT NULL,
+  costo DECIMAL(12,2) NOT NULL,
+  subtotal DECIMAL(12,2) NOT NULL,
+  FOREIGN KEY (compra_id) REFERENCES compras(id) ON DELETE CASCADE,
+  FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS kardex (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  producto_id INT NOT NULL,
+  fecha DATETIME NOT NULL,
+  tipo VARCHAR(10) NOT NULL,
+  concepto VARCHAR(120) NULL,
+  cantidad DECIMAL(12,2) NOT NULL,
+  stock_resultante DECIMAL(12,2) NOT NULL,
+  costo DECIMAL(12,2) NOT NULL DEFAULT 0,
+  usuario_id INT NULL,
+  INDEX (producto_id, fecha)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS cajas (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT NULL,
+  apertura DATETIME NOT NULL,
+  cierre DATETIME NULL,
+  monto_inicial DECIMAL(12,2) NOT NULL DEFAULT 0,
+  monto_final DECIMAL(12,2) NULL,
+  esperado DECIMAL(12,2) NULL,
+  observacion VARCHAR(250) NULL,
+  estado VARCHAR(10) NOT NULL DEFAULT 'Abierta'
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS caja_movimientos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  caja_id INT NULL,
+  tipo VARCHAR(10) NOT NULL,
+  concepto VARCHAR(150) NOT NULL,
+  monto DECIMAL(12,2) NOT NULL,
+  fecha DATETIME NOT NULL,
+  categoria VARCHAR(40) NULL,
+  usuario_id INT NULL
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS auditoria (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT NULL,
+  accion VARCHAR(60) NOT NULL,
+  detalle VARCHAR(255) NULL,
+  ip VARCHAR(45) NULL,
+  fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
