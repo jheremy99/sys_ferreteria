@@ -25,7 +25,7 @@ La conexión está en `.env`. Para usar otro proyecto, crea un `.env.local` a pa
 
 ## Publicarlo en GitHub Pages
 
-`npm run publicar` compila y sube solo la app a la rama `gh-pages` del repositorio público `jheremy99/ferreteria`. El código y los datos no se publican. Para usar otro repositorio, define `PAGES_REPO` con su dirección.
+`npm run publicar` compila y sube solo la app a la rama `gh-pages` del repositorio `jheremy99/sys_ferreteria`, que debe ser público. Los datos no se publican. Enlace: https://jheremy99.github.io/sys_ferreteria/ Para usar otro repositorio, define `PAGES_REPO` con su dirección.
 
 En otros servicios (Vercel, Netlify) basta con subir `dist/` y hacer que toda ruta devuelva `index.html`.
 
