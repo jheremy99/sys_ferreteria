@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/sys_ferreteria/sw.js', { scope: '/sys_ferreteria/' })})}

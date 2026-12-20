@@ -1,0 +1,1 @@
+import{ft as e}from"./index-BgqnDb-q.js";var t=e(((e,t)=>{t.exports={}}));export default t();export{t};
