@@ -58,3 +58,4 @@ input,select,textarea{width:100%;background:var(--papel);border:1px solid var(--
 .linea .icono{justify-self:end;margin-right:-8px}
 .ir-ticket{display:none}#ticket{scroll-margin-top:70px}@media (max-width:820px){.corredizas{display:flex;flex-wrap:nowrap;overflow-x:auto}.corredizas button{white-space:nowrap;flex:none}.ir-ticket{display:flex;position:sticky;bottom:12px;z-index:10;min-height:50px;box-shadow:0 6px 20px #0004}}
 .pos>*{min-width:0}
+.aviso-demo{padding:6px 24px;background:var(--barra);color:#fff;font-size:13px;text-align:center}

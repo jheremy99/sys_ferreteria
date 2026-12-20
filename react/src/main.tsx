@@ -6,6 +6,7 @@ import { BarChart3, Boxes, Building2, CalendarClock, ClipboardCheck, ClipboardLi
 import '@fontsource/barlow/400.css'; import '@fontsource/barlow/500.css'; import '@fontsource/barlow/600.css'; import '@fontsource/barlow-condensed/600.css'; import '@fontsource/barlow-condensed/700.css'
 import './estilos.css'
 import { SesionCtx, buscarEn, cache, fijarEmpresa, imagen, money, num, pedir, puede, rpc, sb, useDatos, useSesion, type Fila, type Sesion } from './nucleo'
+import { CUENTA, MUESTRA } from './demo/cuenta'
 import { Avisos, Cargando, Campo, Modal, Preguntas, Vacio, buscarProductos, leer, useDemora } from './ui'
 
 const BASE = import.meta.env.BASE_URL
@@ -18,7 +19,7 @@ const MENU: [string, Pag[]][] = [
   ['Comprar', [['/reposicion', 'Qué comprar', 'compras,inventario', Sparkles, de(D, 'Reposicion')], ['/ordenes', 'Órdenes de compra', 'compras', ClipboardCheck, de(D, 'Ordenes')], ['/compras', 'Compras', 'compras', PackageCheck, de(D, 'Compras')], ['/proveedores', 'Proveedores', 'proveedores', Building2, de(P, 'Proveedores')]]],
   ['Inventario', [['/productos', 'Productos', 'inventario', Package, de(I, 'Productos')], ['/kardex', 'Kardex', 'inventario', History, de(I, 'Kardex')], ['/tomas', 'Toma de inventario', 'inventario', ScrollText, de(I, 'Tomas')], ['/traspasos', 'Almacenes y traspasos', 'inventario', ArrowLeftRight, de(I, 'Traspasos')], ['/precios', 'Cambiar precios', 'inventario', Percent, de(I, 'Precios')], ['/kits', 'Kits', 'inventario', Layers, de(I, 'Kits')], ['/etiquetas', 'Etiquetas', 'inventario', Tag, de(I, 'Etiquetas')], ['/catalogos', 'Categorías y marcas', 'inventario', Tags, de(I, 'Catalogos')]]],
   ['Clientes', [['/clientes', 'Clientes', 'clientes', Users, de(P, 'Clientes')], ['/oportunidades', 'Oportunidades', 'clientes', Target, de(P, 'Oportunidades')], ['/agenda', 'Agenda', 'clientes', CalendarClock, de(P, 'Agenda')], ['/campanas', 'Campañas', 'clientes', Megaphone, de(P, 'Campanas')]]],
-  ['Dinero', [['/cobrar', 'Por cobrar', 'cobrar', HandCoins, de(M, 'Cobrar')], ['/pagar', 'Por pagar', 'pagar', CreditCard, de(M, 'Pagar')], ['/reportes', 'Reportes', 'reportes', BarChart3, de(() => import('./paginas/reportes'), 'Reportes')], ['/asistente', 'Asistente IA', 'admin', Sparkles, de(() => import('./paginas/ia'), 'Asistente')]]],
+  ['Dinero', [['/cobrar', 'Por cobrar', 'cobrar', HandCoins, de(M, 'Cobrar')], ['/pagar', 'Por pagar', 'pagar', CreditCard, de(M, 'Pagar')], ['/reportes', 'Reportes', 'reportes', BarChart3, de(() => import('./paginas/reportes'), 'Reportes')], ...(MUESTRA ? [] : [['/asistente', 'Asistente IA', 'admin', Sparkles, de(() => import('./paginas/ia'), 'Asistente')] as Pag])]],
   ['Administrar', [['/empresa', 'Empresa', 'admin', Warehouse, de(A, 'Empresa')], ['/respaldo', 'Respaldo', 'admin', DatabaseBackup, de(A, 'Respaldo')], ['/auditoria', 'Auditoría', 'admin', Boxes, de(A, 'Auditoria')]]],
 ]
 const PAGS = MENU.flatMap(g => g[1]), Ficha = de(P, 'Ficha'), Imprimir = de(() => import('./paginas/imprimir'), 'Imprimir')
@@ -40,13 +41,13 @@ function Armazon() {
   useEffect(() => { setAbierto(false); window.scrollTo(0, 0); const p = PAGS.find(x => x[0] === loc.pathname); document.title = `${p?.[1] ?? 'Cliente'} · ${s.empresa.nombre_comercial ?? 'SysFerretería'}` }, [loc.pathname, s.empresa.nombre_comercial])
   useEffect(() => { const f = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPal(true) } if (e.key === 'Escape') setAbierto(false) }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
   // El stock y los precios se actualizan solos cuando otra caja vende
-  useEffect(() => { let t: any; const c = sb.channel('stock').on('postgres_changes', { event: '*', schema: 'public', table: 'productos' }, () => { clearTimeout(t); t = setTimeout(() => cache.invalidateQueries({ predicate: q => ['pos', 'v_productos', 'elegir'].includes(String(q.queryKey[0])) }), 600) }).subscribe(); return () => { clearTimeout(t); sb.removeChannel(c) } }, [])
+  useEffect(() => { if (MUESTRA) return; let t: any; const c = sb.channel('stock').on('postgres_changes', { event: '*', schema: 'public', table: 'productos' }, () => { clearTimeout(t); t = setTimeout(() => cache.invalidateQueries({ predicate: q => ['pos', 'v_productos', 'elegir'].includes(String(q.queryKey[0])) }), 600) }).subscribe(); return () => { clearTimeout(t); sb.removeChannel(c) } }, [])
   const alternar = () => { const t = tema === 'oscuro' ? 'claro' : 'oscuro'; localStorage.tema = t; document.documentElement.dataset.tema = t; setTema(t) }
   return <div className="app">
     <aside className={`menu ${abierto ? 'abierto' : ''}`} id="menu"><Link to="/" className="logo"><img src={imagen('empresa', s.empresa.logo) || `${BASE}icono.svg`} alt="" />{s.empresa.nombre_comercial}</Link>
       <nav aria-label="Principal">{MENU.map(([g, ps]) => { const v = ps.filter(p => puede(s, p[2])); return v.length > 0 && <div key={g}>{g && <h4>{g}</h4>}{v.map(([a, t, , Ic]) => <NavLink key={a} to={a} end={a === '/'}><Ic size={17} />{t}</NavLink>)}</div> })}</nav></aside>
-    <div className="principal" onClick={() => abierto && setAbierto(false)}><div className="tope no-imprimir"><button className="icono solo-movil" aria-label="Abrir menú" aria-controls="menu" aria-expanded={abierto} onClick={e => { e.stopPropagation(); setAbierto(!abierto) }}><MenuI size={20} /></button><button className="buscar" onClick={() => setPal(true)}><Search size={16} />Buscar<kbd>Ctrl K</kbd></button>
-      <div className="der"><span className="nombre" style={{ textAlign: 'right', lineHeight: 1.2 }}><b>{s.usuario.nombres}</b><br /><small className="suave">{s.rol}</small></span><button className="icono" onClick={alternar} aria-label={tema === 'oscuro' ? 'Usar tema claro' : 'Usar tema oscuro'}>{tema === 'oscuro' ? <Sun size={18} /> : <Moon size={18} />}</button><button className="icono" aria-label="Cambiar mi contraseña" onClick={() => setClave(true)}><KeyRound size={18} /></button><button className="icono" aria-label="Cerrar sesión" onClick={() => sb.auth.signOut({ scope: 'local' })}><LogOut size={18} /></button></div></div>
+    <div className="principal" onClick={() => abierto && setAbierto(false)}>{MUESTRA && <p className="aviso-demo no-imprimir">Demostración con datos inventados. Prueba todo: al recargar la página vuelve a empezar.</p>}<div className="tope no-imprimir"><button className="icono solo-movil" aria-label="Abrir menú" aria-controls="menu" aria-expanded={abierto} onClick={e => { e.stopPropagation(); setAbierto(!abierto) }}><MenuI size={20} /></button><button className="buscar" onClick={() => setPal(true)}><Search size={16} />Buscar<kbd>Ctrl K</kbd></button>
+      <div className="der"><span className="nombre" style={{ textAlign: 'right', lineHeight: 1.2 }}><b>{s.usuario.nombres}</b><br /><small className="suave">{s.rol}</small></span><button className="icono" onClick={alternar} aria-label={tema === 'oscuro' ? 'Usar tema claro' : 'Usar tema oscuro'}>{tema === 'oscuro' ? <Sun size={18} /> : <Moon size={18} />}</button>{!MUESTRA && <button className="icono" aria-label="Cambiar mi contraseña" onClick={() => setClave(true)}><KeyRound size={18} /></button>}<button className="icono" aria-label="Cerrar sesión" onClick={() => sb.auth.signOut({ scope: 'local' })}><LogOut size={18} /></button></div></div>
       <main className="contenido"><Suspense fallback={<Cargando />}><Outlet /></Suspense></main></div>
     {pal && <Paleta cerrar={() => setPal(false)} />}{clave && <MiClave cerrar={() => setClave(false)} />}</div>
 }
@@ -65,10 +66,10 @@ function Entrada() {
       if (error) setEr(/invalid/i.test(error.message) ? 'Correo o contraseña incorrectos.' : error.message); else rpc('registrar_acceso').catch(() => {})
     } catch (x) { setEr((x as Error).message) } finally { setOc(false) }
   }
-  return <main className="entrada"><form className="tarjeta-e" onSubmit={entrar}>{error ? <><h1>Sin conexión</h1><p>{error.message}</p><button type="button" className="btn primario" onClick={() => refetch()}>Reintentar</button></> : !p ? <Cargando /> : <>
+  return <main className="entrada"><form className="tarjeta-e" onSubmit={entrar}>{error ? <><h1>Sin conexión</h1><p>{error.message}</p><button type="button" className="btn primario" onClick={() => refetch()}>Reintentar</button></> : !p ? <><Cargando />{MUESTRA && <p className="suave" role="status" style={{ textAlign: 'center' }}>Preparando la demostración. Puede tardar unos segundos.</p>}</> : <>
     <div className="fila"><img src={imagen('empresa', p.logo) || `${BASE}icono.svg`} alt="" width={48} height={48} style={{ borderRadius: 10 }} /><div><h1>{p.nombre}</h1><p className="suave">{p.eslogan ?? 'Ingresa para continuar'}</p></div></div>
-    <Campo t="Correo"><input name="email" type="email" required autoFocus autoComplete="username" /></Campo>
-    <Campo t="Contraseña"><input name="password" type="password" required autoComplete="current-password" /></Campo>
+    <Campo t="Correo"><input name="email" type="email" defaultValue={MUESTRA ? CUENTA.correo : undefined} required autoFocus autoComplete="username" /></Campo>
+    <Campo t="Contraseña"><input name="password" type="password" defaultValue={MUESTRA ? CUENTA.clave : undefined} required autoComplete="current-password" /></Campo>
     {er && <p className="rojo-t" role="alert">{er}</p>}<button className="btn primario" disabled={oc}>{oc ? 'Un momento…' : 'Ingresar'}</button></>}</form></main>
 }
 
@@ -85,5 +86,7 @@ function App() {
     <Route path="/imprimir/:tipo/:id" element={<Suspense fallback={<Cargando />}><Imprimir /></Suspense>} />
     <Route element={<Armazon />}>{PAGS.map(([a, , m, , C]) => <Route key={a} path={a} element={<Protegida m={m} C={C} />} />)}<Route path="/clientes/:id" element={<Protegida m="clientes" C={Ficha} />} /><Route path="*" element={<Navigate to="/" replace />} /></Route></Routes></BrowserRouter></SesionCtx.Provider>
 }
+// Al recargar una pantalla interna de la demo, 404.html devuelve aquí con la ruta original.
+const vuelta = MUESTRA && new URLSearchParams(location.search).get('ir'); if (vuelta) history.replaceState(null, '', BASE + vuelta.replace(/^\/+/, ''))
 const raiz = ((window as any).__raiz ??= createRoot(document.getElementById('root')!)) as ReturnType<typeof createRoot>
 raiz.render(<StrictMode><QueryClientProvider client={cache}><App /><Avisos /><Preguntas /></QueryClientProvider></StrictMode>)

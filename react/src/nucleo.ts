@@ -2,9 +2,10 @@
 import { createClient } from '@supabase/supabase-js'
 import { QueryClient, useQuery } from '@tanstack/react-query'
 import { createContext, useCallback, useContext, useState } from 'react'
+import { MUESTRA } from './demo/cuenta'
 
 export type Fila = Record<string, any>
-export const sb = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY)
+export const sb = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_KEY, import.meta.env.MODE === 'muestra' ? { global: { fetch: (a, b) => import('./demo/navegador').then(m => m.responder(a, b)) }, auth: { storageKey: 'demo-sesion' } } : undefined)
 export const cache = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, retry: 1, refetchOnWindowFocus: true } } })
 const limpio = (m: string) => /fetch|network/i.test(m) ? 'Sin conexión. Revisa el internet e intenta de nuevo.' : /JWT|session/i.test(m) ? 'Tu sesión venció. Vuelve a entrar.' : m
 
@@ -86,6 +87,7 @@ export async function subirImagen(bucket: string, nombre: string, f: File) {
   if (!/^image\/(jpeg|png|webp)$/.test(f.type)) throw new Error('Usa una imagen JPG, PNG o WEBP.')
   const b = await createImageBitmap(f), r = Math.min(1, 800 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = b.width * r; c.height = b.height * r
   c.getContext('2d')!.drawImage(b, 0, 0, c.width, c.height); const blob = await new Promise<Blob>(ok => c.toBlob(x => ok(x!), 'image/webp', .85))
+  if (MUESTRA) return new Promise<string>(ok => { const l = new FileReader(); l.onload = () => ok(String(l.result)); l.readAsDataURL(blob) })
   const ruta = `${nombre}_${Date.now()}.webp`, { error } = await sb.storage.from(bucket).upload(ruta, blob, { contentType: blob.type }); if (error) throw new Error('No se pudo subir la imagen: ' + error.message); return ruta
 }
-export const imagen = (bucket: string, ruta?: string | null) => ruta ? sb.storage.from(bucket).getPublicUrl(ruta).data.publicUrl : ''
+export const imagen = (bucket: string, ruta?: string | null) => ruta?.startsWith('data:') ? ruta : ruta ? sb.storage.from(bucket).getPublicUrl(ruta).data.publicUrl : ''
