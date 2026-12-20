@@ -8,6 +8,7 @@ import './estilos.css'
 import { SesionCtx, buscarEn, cache, fijarEmpresa, imagen, money, num, pedir, puede, rpc, sb, useDatos, useSesion, type Fila, type Sesion } from './nucleo'
 import { Avisos, Cargando, Campo, Modal, Preguntas, Vacio, buscarProductos, leer, useDemora } from './ui'
 
+const BASE = import.meta.env.BASE_URL
 const de = <T extends Record<string, any>>(f: () => Promise<T>, n: keyof T) => lazy(async () => ({ default: (await f())[n] }))
 const V = () => import('./paginas/ventas'), D = () => import('./paginas/documentos'), I = () => import('./paginas/inventario'), P = () => import('./paginas/clientes'), M = () => import('./paginas/dinero'), A = () => import('./paginas/admin')
 type Pag = [ruta: string, titulo: string, modulo: string | undefined, icono: any, comp: any]
@@ -31,7 +32,7 @@ function Paleta({ cerrar }: { cerrar: () => void }) {
   })
   const sin = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), L = [...PAGS.filter(p => puede(s, p[2]) && sin(p[1]).includes(sin(q))).slice(0, q ? 5 : 9).map(p => ({ a: p[0], t: p[1], n: 'Ir a la pantalla', I: p[3] })), ...R], ve = (x: Fila) => { cerrar(); ir(x.a) }
   return <div className="paleta-c"><Modal titulo="Buscar en todo el sistema" cerrar={cerrar} ancho={620}><label className="buscador"><Search size={18} /><input autoFocus value={q} onChange={e => { setQ(e.target.value); setI(0) }} placeholder="Pantalla, producto, cliente o comprobante" aria-label="Buscar" onKeyDown={e => { if (e.key === 'ArrowDown') { e.preventDefault(); setI(Math.min(i + 1, L.length - 1)) } if (e.key === 'ArrowUp') { e.preventDefault(); setI(Math.max(0, i - 1)) } if (e.key === 'Enter' && L[i]) ve(L[i]) }} /></label>
-    <div className="paleta" style={{ width: 'auto', margin: '8px 0 0' }}>{L.map((x, k) => <a key={x.a + k} href={x.a} className={k === i ? 'on' : ''} onClick={e => { e.preventDefault(); ve(x) }}><x.I size={17} />{x.t}<small>{x.n}</small></a>)}{!L.length && <Vacio icono={Search}>Nada coincide con «{q}».</Vacio>}</div></Modal></div>
+    <div className="paleta" style={{ width: 'auto', margin: '8px 0 0' }}>{L.map((x, k) => <a key={x.a + k} href={BASE + x.a.slice(1)} className={k === i ? 'on' : ''} onClick={e => { e.preventDefault(); ve(x) }}><x.I size={17} />{x.t}<small>{x.n}</small></a>)}{!L.length && <Vacio icono={Search}>Nada coincide con «{q}».</Vacio>}</div></Modal></div>
 }
 
 function Armazon() {
@@ -42,7 +43,7 @@ function Armazon() {
   useEffect(() => { let t: any; const c = sb.channel('stock').on('postgres_changes', { event: '*', schema: 'public', table: 'productos' }, () => { clearTimeout(t); t = setTimeout(() => cache.invalidateQueries({ predicate: q => ['pos', 'v_productos', 'elegir'].includes(String(q.queryKey[0])) }), 600) }).subscribe(); return () => { clearTimeout(t); sb.removeChannel(c) } }, [])
   const alternar = () => { const t = tema === 'oscuro' ? 'claro' : 'oscuro'; localStorage.tema = t; document.documentElement.dataset.tema = t; setTema(t) }
   return <div className="app">
-    <aside className={`menu ${abierto ? 'abierto' : ''}`} id="menu"><Link to="/" className="logo"><img src={imagen('empresa', s.empresa.logo) || '/icono.svg'} alt="" />{s.empresa.nombre_comercial}</Link>
+    <aside className={`menu ${abierto ? 'abierto' : ''}`} id="menu"><Link to="/" className="logo"><img src={imagen('empresa', s.empresa.logo) || `${BASE}icono.svg`} alt="" />{s.empresa.nombre_comercial}</Link>
       <nav aria-label="Principal">{MENU.map(([g, ps]) => { const v = ps.filter(p => puede(s, p[2])); return v.length > 0 && <div key={g}>{g && <h4>{g}</h4>}{v.map(([a, t, , Ic]) => <NavLink key={a} to={a} end={a === '/'}><Ic size={17} />{t}</NavLink>)}</div> })}</nav></aside>
     <div className="principal" onClick={() => abierto && setAbierto(false)}><div className="tope no-imprimir"><button className="icono solo-movil" aria-label="Abrir menú" aria-controls="menu" aria-expanded={abierto} onClick={e => { e.stopPropagation(); setAbierto(!abierto) }}><MenuI size={20} /></button><button className="buscar" onClick={() => setPal(true)}><Search size={16} />Buscar<kbd>Ctrl K</kbd></button>
       <div className="der"><span className="nombre" style={{ textAlign: 'right', lineHeight: 1.2 }}><b>{s.usuario.nombres}</b><br /><small className="suave">{s.rol}</small></span><button className="icono" onClick={alternar} aria-label={tema === 'oscuro' ? 'Usar tema claro' : 'Usar tema oscuro'}>{tema === 'oscuro' ? <Sun size={18} /> : <Moon size={18} />}</button><button className="icono" aria-label="Cambiar mi contraseña" onClick={() => setClave(true)}><KeyRound size={18} /></button><button className="icono" aria-label="Cerrar sesión" onClick={() => sb.auth.signOut({ scope: 'local' })}><LogOut size={18} /></button></div></div>
@@ -65,7 +66,7 @@ function Entrada() {
     } catch (x) { setEr((x as Error).message) } finally { setOc(false) }
   }
   return <main className="entrada"><form className="tarjeta-e" onSubmit={entrar}>{error ? <><h1>Sin conexión</h1><p>{error.message}</p><button type="button" className="btn primario" onClick={() => refetch()}>Reintentar</button></> : !p ? <Cargando /> : <>
-    <div className="fila"><img src={imagen('empresa', p.logo) || '/icono.svg'} alt="" width={48} height={48} style={{ borderRadius: 10 }} /><div><h1>{p.nombre}</h1><p className="suave">{p.eslogan ?? 'Ingresa para continuar'}</p></div></div>
+    <div className="fila"><img src={imagen('empresa', p.logo) || `${BASE}icono.svg`} alt="" width={48} height={48} style={{ borderRadius: 10 }} /><div><h1>{p.nombre}</h1><p className="suave">{p.eslogan ?? 'Ingresa para continuar'}</p></div></div>
     <Campo t="Correo"><input name="email" type="email" required autoFocus autoComplete="username" /></Campo>
     <Campo t="Contraseña"><input name="password" type="password" required autoComplete="current-password" /></Campo>
     {er && <p className="rojo-t" role="alert">{er}</p>}<button className="btn primario" disabled={oc}>{oc ? 'Un momento…' : 'Ingresar'}</button></>}</form></main>
@@ -80,7 +81,7 @@ function App() {
   if (uid === undefined) return <Cargando />; if (!uid) return <Entrada />
   if (error || (isFetched && !s)) return <main className="entrada"><div className="tarjeta-e"><h1>No se pudo entrar</h1><p>{error?.message ?? 'Esta cuenta no tiene acceso al sistema.'}</p><div className="fila"><button className="btn primario" onClick={() => refetch()}>Reintentar</button><button className="btn" onClick={() => sb.auth.signOut({ scope: 'local' })}>Cerrar sesión</button></div></div></main>
   if (!s) return <Cargando />
-  return <SesionCtx.Provider value={s}><BrowserRouter><Routes>
+  return <SesionCtx.Provider value={s}><BrowserRouter basename={BASE}><Routes>
     <Route path="/imprimir/:tipo/:id" element={<Suspense fallback={<Cargando />}><Imprimir /></Suspense>} />
     <Route element={<Armazon />}>{PAGS.map(([a, , m, , C]) => <Route key={a} path={a} element={<Protegida m={m} C={C} />} />)}<Route path="/clientes/:id" element={<Protegida m="clientes" C={Ficha} />} /><Route path="*" element={<Navigate to="/" replace />} /></Route></Routes></BrowserRouter></SesionCtx.Provider>
 }

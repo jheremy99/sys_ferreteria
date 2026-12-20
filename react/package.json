@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "publicar": "node scripts/publicar.mjs",
     "test": "node --test --test-reporter=spec tests/negocio.test.mjs",
     "demo": "node tests/servidor-demo.mjs"
   },

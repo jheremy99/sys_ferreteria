@@ -23,9 +23,11 @@ La conexión está en `.env`. Para usar otro proyecto, crea un `.env.local` a pa
 | `npm test` | Prueba las reglas del negocio en una base temporal, sin tocar Supabase. Necesita `datos/respaldo-mysql.json`, que no está en Git |
 | `npm run demo` y, en otra ventana, `npx vite --mode demo` | Demostración local; los cambios se pierden al cerrar |
 
-## Publicarlo
+## Publicarlo en GitHub Pages
 
-Sube `dist/` a Vercel, Netlify o similar, con las dos variables de `.env.example`. Configura que toda ruta devuelva `index.html`.
+`npm run publicar` compila y sube solo la app a la rama `gh-pages` del repositorio público `jheremy99/ferreteria`. El código y los datos no se publican. Para usar otro repositorio, define `PAGES_REPO` con su dirección.
+
+En otros servicios (Vercel, Netlify) basta con subir `dist/` y hacer que toda ruta devuelva `index.html`.
 
 ## Cómo está hecho
 
